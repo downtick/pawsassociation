@@ -118,11 +118,30 @@ export async function getCitiesWithListings(stateAbbr: string, categorySlug?: st
     .sort((a, b) => a.city.localeCompare(b.city));
 }
 
-/** Every visible listing slug — for the sitemap. */
+/**
+ * Whether a listing page should be offered to search engines. A bare
+ * unclaimed listing (imported record: no description, no photo, no logo) is
+ * near-identical to thousands of others, and Google dropped ~1,600 of them
+ * from its index on 2026-11-09 as low-value. Those pages stay live for
+ * visitors and claim emails but are noindexed and left out of the sitemap,
+ * so the site is judged on its fuller pages. A listing becomes indexable as
+ * soon as it is claimed or gets a description or a photo.
+ */
+export function isIndexableListing(l: Pick<PublicListing, "claimed" | "bio" | "photo_urls" | "logo_url">): boolean {
+  if (l.claimed) return true;
+  if (l.bio && l.bio.trim().length > 0) return true;
+  if (l.photo_urls && l.photo_urls.length > 0) return true;
+  return Boolean(l.logo_url && l.logo_url.trim().length > 0);
+}
+
+type SitemapListing = Pick<PublicListing, "slug" | "updated_at" | "claimed" | "bio" | "photo_urls" | "logo_url">;
+
+/** Every listing search engines should index — for the sitemap. */
 export async function getAllListingSlugs(): Promise<{ slug: string; updated_at: string }[]> {
   if (!isAuthConfigured()) return [];
   const supabase = await createClient();
-  return fetchAllRows<{ slug: string; updated_at: string }>((from, to) =>
-    supabase.from("public_listings").select("slug, updated_at").order("slug").range(from, to)
+  const rows = await fetchAllRows<SitemapListing>((from, to) =>
+    supabase.from("public_listings").select("slug, updated_at, claimed, bio, photo_urls, logo_url").order("slug").range(from, to)
   );
+  return rows.filter(isIndexableListing).map(({ slug, updated_at }) => ({ slug, updated_at }));
 }

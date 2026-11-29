@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Icon from "@/components/Icon";
 import LeadForm from "@/components/LeadForm";
 import ListingCard from "@/components/ListingCard";
-import { getListingBySlug, searchListings } from "@/lib/listings";
+import { getListingBySlug, isIndexableListing, searchListings } from "@/lib/listings";
 import { stateSlug, STATE_NAMES, getCategory } from "@/lib/directory";
 import { SITE } from "@/lib/siteConfig";
 import JsonLd from "@/components/JsonLd";
@@ -27,6 +27,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
         ? `${listing.business_name} is a ${SITE.name} member${place ? ` serving ${place}` : ""}. Request availability for your event.`
         : `${listing.business_name} offers ${(listing.category_name ?? "animal attractions").toLowerCase()}${place ? ` in ${place}` : ""}. Listed in the ${SITE.name} directory: request availability for a party, school, or event.`),
     alternates: { canonical: `/members/${listing.slug}` },
+    // Bare unclaimed listings: live for visitors, kept out of search results
+    // (links are still followed). See isIndexableListing.
+    ...(isIndexableListing(listing) ? {} : { robots: { index: false, follow: true } }),
   };
 }
 
