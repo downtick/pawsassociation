@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireActiveMember } from "@/lib/access";
 import { createClient } from "@/lib/supabase/server";
 import { ListingSchema, type ListingFormData } from "@/lib/schemas";
+import { sendListingReviewNotice } from "@/lib/emails";
 
 // Member self-service listing editor. Runs under the member's OWN session
 // (RLS-governed): the owner insert/update policies allow exactly their row,
@@ -98,6 +99,19 @@ export async function saveMyListing(input: ListingFormData): Promise<{ ok: boole
         return { ok: false, error: "Your listing saved, but the attraction types didn't. Please try again." };
       }
     }
+  }
+
+  // New listing: alert the admin that it's waiting for approval. Edits to an
+  // existing listing don't send it back for review, so they don't alert.
+  if (!existing && listingId) {
+    await sendListingReviewNotice({
+      businessName: d.businessName,
+      city: d.city,
+      state: d.state.toUpperCase(),
+      memberName: [profile.first_name, profile.last_name].filter(Boolean).join(" "),
+      memberEmail: profile.email,
+      paying: profile.has_access,
+    }).catch((err) => console.error("Listing review notice error:", err));
   }
 
   revalidatePath("/dashboard/profile");
