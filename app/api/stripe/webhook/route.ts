@@ -110,6 +110,7 @@ async function handleEvent(event: Stripe.Event) {
           guaranteeUntil: subscription?.metadata?.guarantee === "1"
             ? new Date(Date.now() + GUARANTEE_DAYS * 24 * 60 * 60 * 1000).toISOString()
             : undefined,
+          amountPaidCents: session.amount_total,
         }).catch((err) => console.error("Welcome email error:", err));
 
         await sendMemberAdminNotice({

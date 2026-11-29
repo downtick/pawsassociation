@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
 
   // The auto-renewal checkbox is required; refuse checkout without it so the
   // consent can't be skipped by calling this route directly.
-  const body = (await request.json().catch(() => ({}))) as { autoRenewConsent?: unknown };
+  const body = (await request.json().catch(() => ({}))) as { autoRenewConsent?: unknown; firstName?: unknown; lastName?: unknown };
   if (body.autoRenewConsent !== true) {
     return NextResponse.json(
       { error: "Please check the box to confirm you understand the automatic renewal." },
@@ -38,6 +38,23 @@ export async function POST(request: NextRequest) {
     const stripe = getStripe();
     const admin = createAdminClient();
     const { data: profile } = await admin.from("profiles").select("*").eq("id", user.id).single();
+
+    // A member must have a first and last name on file before paying: the
+    // welcome email greets them by name and the admin notice identifies them.
+    // Order: what this form sent, what the profile has, what sign-up stored
+    // on the auth user (the confirm-email resume path).
+    const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
+    const firstName = cleanName(body.firstName) || cleanName(profile?.first_name) || cleanName(meta.first_name);
+    const lastName = cleanName(body.lastName) || cleanName(profile?.last_name) || cleanName(meta.last_name);
+    if (!firstName || !lastName) {
+      return NextResponse.json(
+        { error: "Enter your first and last name to continue.", code: "name_required" },
+        { status: 400 }
+      );
+    }
+    if (firstName !== profile?.first_name || lastName !== profile?.last_name) {
+      await admin.from("profiles").update({ first_name: firstName, last_name: lastName }).eq("id", user.id);
+    }
 
     // Don't sell a second subscription to someone who already has one.
     if (profile?.stripe_subscription_id && ["active", "past_due"].includes(profile.membership_status)) {
@@ -94,4 +111,10 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
+}
+
+// Trim, collapse whitespace and control characters, cap length. "" = missing.
+function cleanName(v: unknown): string {
+  if (typeof v !== "string") return "";
+  return v.replace(/[\u0000-\u001f\u007f\s]+/g, " ").trim().slice(0, 60);
 }

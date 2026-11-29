@@ -12,6 +12,13 @@ export default function ClaimForm({ listingSlug, businessName }: { listingSlug: 
   const [values, setValues] = useState<Record<string, string>>({ name: "", email: "", phone: "" });
   const [confirm, setConfirm] = useState(false);
   const [password, setPassword] = useState("");
+  // Step 2 name fields start from the step 1 "Your name" (first word / rest)
+  // until the visitor edits them.
+  const [firstName, setFirstName] = useState<string | null>(null);
+  const [lastName, setLastName] = useState<string | null>(null);
+  const nameParts = (values.name || "").trim().split(/\s+/);
+  const first = firstName ?? (nameParts[0] || "");
+  const last = lastName ?? nameParts.slice(1).join(" ");
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -73,6 +80,16 @@ export default function ClaimForm({ listingSlug, businessName }: { listingSlug: 
             yours, then move the listing to your account. You won&apos;t need to create a new one.
           </p>
         </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="form-label" htmlFor="cl-first">First name</label>
+            <input id="cl-first" type="text" autoComplete="given-name" required maxLength={60} className="form-input" value={first} onChange={(e) => setFirstName(e.target.value)} />
+          </div>
+          <div>
+            <label className="form-label" htmlFor="cl-last">Last name</label>
+            <input id="cl-last" type="text" autoComplete="family-name" required maxLength={60} className="form-input" value={last} onChange={(e) => setLastName(e.target.value)} />
+          </div>
+        </div>
         <div>
           <label className="form-label" htmlFor="cl-join-email">Email</label>
           <input id="cl-join-email" type="email" autoComplete="email" className="form-input" value={values.email || ""} onChange={(e) => set("email", e.target.value)} />
@@ -81,7 +98,7 @@ export default function ClaimForm({ listingSlug, businessName }: { listingSlug: 
           <label className="form-label" htmlFor="cl-password">Create a password</label>
           <input id="cl-password" type="password" autoComplete="new-password" className="form-input" value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
-        <JoinButton email={values.email || ""} password={password} />
+        <JoinButton email={values.email || ""} password={password} firstName={first} lastName={last} />
         <p className="fineprint">
           If we can&apos;t confirm the business is yours, you can cancel online within {GUARANTEE_DAYS} days for a full refund.
         </p>

@@ -10,6 +10,8 @@ import FoundingOffer from "@/components/FoundingOffer";
 export default function JoinPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
 
   return (
     <section className="section">
@@ -65,6 +67,16 @@ export default function JoinPage() {
           {/* Sign-up */}
           <div className="panel">
             <h2 className="display" style={{ fontSize: 21 }}>Become a member</h2>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="form-label" htmlFor="j-first">First name</label>
+                <input id="j-first" type="text" autoComplete="given-name" required maxLength={60} className="form-input" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+              </div>
+              <div>
+                <label className="form-label" htmlFor="j-last">Last name</label>
+                <input id="j-last" type="text" autoComplete="family-name" required maxLength={60} className="form-input" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+              </div>
+            </div>
             <div>
               <label className="form-label" htmlFor="j-email">Email</label>
               <input id="j-email" type="email" autoComplete="email" className="form-input" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -74,7 +86,7 @@ export default function JoinPage() {
               <input id="j-password" type="password" autoComplete="new-password" className="form-input" value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
 
-            <JoinButton email={email} password={password} />
+            <JoinButton email={email} password={password} firstName={firstName} lastName={lastName} />
 
             <p className="fineprint">
               After payment you&apos;ll set up your listing — business name, attraction

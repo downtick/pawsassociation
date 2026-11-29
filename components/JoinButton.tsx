@@ -9,7 +9,7 @@ import { trackThenGo } from "@/lib/track";
 // Starts Stripe Checkout for the $149/yr retail plan. If the visitor isn't
 // signed in yet, creates a bare Supabase auth account first (email +
 // password from this same form) so Checkout has a profile_id to attach to.
-export default function JoinButton({ email, password }: { email: string; password: string }) {
+export default function JoinButton({ email, password, firstName, lastName }: { email: string; password: string; firstName: string; lastName: string }) {
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [error, setError] = useState("");
   const [confirmSent, setConfirmSent] = useState(false);
@@ -26,6 +26,13 @@ export default function JoinButton({ email, password }: { email: string; passwor
     setStatus("loading");
     setError("");
 
+    const first = firstName.trim();
+    const last = lastName.trim();
+    if (!first || !last) {
+      setError("Enter your first and last name to continue.");
+      setStatus("error");
+      return;
+    }
     if (!email || !password) {
       setError("Enter an email and password to continue.");
       setStatus("error");
@@ -44,7 +51,9 @@ export default function JoinButton({ email, password }: { email: string; passwor
           password,
           // Without this the confirmation link lands on the site root, which
           // never exchanges the auth code — the visitor arrives signed out.
-          options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+          // The name rides on the auth user so checkout can save it to the
+          // profile even when the visitor resumes later from the confirm link.
+          options: { emailRedirectTo: `${window.location.origin}/auth/callback`, data: { first_name: first, last_name: last } },
         });
         if (signUpErr && !signUpErr.message.toLowerCase().includes("already registered")) {
           setError(signUpErr.message);
@@ -75,7 +84,7 @@ export default function JoinButton({ email, password }: { email: string; passwor
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ autoRenewConsent: true }),
+        body: JSON.stringify({ autoRenewConsent: true, firstName: first, lastName: last }),
       });
       const data = await res.json();
       if (!res.ok || !data.url) {

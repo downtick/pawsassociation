@@ -36,6 +36,12 @@ export function wrap(title: string, bodyHtml: string, footerHtml = ""): string {
 </html>`;
 }
 
+/** Cents to "$99" or "$12.50". */
+export function money(cents: number): string {
+  const d = cents / 100;
+  return `$${Number.isInteger(d) ? d : d.toFixed(2)}`;
+}
+
 export function esc(v: string): string {
   return (v || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
@@ -49,13 +55,16 @@ export async function sendWelcomeEmail(opts: {
   setPasswordLink?: string;
   /** Set for a first-time member — the email then says when the 7-day money-back guarantee ends. */
   guaranteeUntil?: string;
+  /** What Stripe actually charged (a promo code can make it less than list). */
+  amountPaidCents?: number | null;
 }) {
-  const { to, firstName, memberNumber, tempPassword, setPasswordLink, guaranteeUntil } = opts;
+  const { to, firstName, memberNumber, tempPassword, setPasswordLink, guaranteeUntil, amountPaidCents } = opts;
+  const refundAmount = amountPaidCents != null ? `your ${money(amountPaidCents)} payment is` : "your payment is";
   const guaranteeEnd = guaranteeUntil
     ? new Date(guaranteeUntil).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", month: "long", day: "numeric", year: "numeric" })
     : "";
   const guaranteeHtml = guaranteeEnd
-    ? `<p style="color:${MUTED};font-size:13px">7-day money-back guarantee: if PAWS isn't right for you, cancel by ${guaranteeEnd} from your <a href="${SITE_URL}/dashboard/billing" style="color:${BLUE}">Billing page</a> and your $149 is refunded in full.</p>`
+    ? `<p style="color:${MUTED};font-size:13px">7-day money-back guarantee: if PAWS isn't right for you, cancel by ${guaranteeEnd} from your <a href="${SITE_URL}/dashboard/billing" style="color:${BLUE}">Billing page</a> and ${refundAmount} refunded in full.</p>`
     : "";
   // Members never see the internal PAWS- prefix in the number itself.
   const memberDigits = (memberNumber || "").replace(/^PAWS-/i, "");
@@ -234,7 +243,9 @@ export async function sendMemberAdminNotice(opts: {
 }) {
   const m = opts.member;
   const name = [m.firstName, m.lastName].filter(Boolean).join(" ") || "(not provided)";
-  const label = opts.event === "retail" ? "New member ($149/yr)"
+  const paid = opts.payment?.amountCents;
+  const label = opts.event === "retail"
+    ? (paid != null ? `New member (${money(paid)} paid)` : "New member")
     : opts.event === "comp" ? "New comp member (admin-created)"
     : "Membership renewed";
 
