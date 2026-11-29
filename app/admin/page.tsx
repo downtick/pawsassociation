@@ -11,7 +11,7 @@ export default async function AdminDashboard() {
     supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "member").eq("membership_status", "active"),
     supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "member").in("membership_status", ["lapsed", "canceled"]),
     supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "member").eq("billing_source", "comp"),
-    supabase.from("listings").select("id", { count: "exact", head: true }).eq("approved", false),
+    supabase.from("listings").select("id", { count: "exact", head: true }).eq("approved", false).not("profile_id", "is", null),
   ]);
 
   const { data: recent } = await supabase
@@ -24,7 +24,7 @@ export default async function AdminDashboard() {
     { label: "Active members", value: active ?? 0 },
     { label: "Lapsed / canceled", value: lapsed ?? 0 },
     { label: "Comp members", value: comped ?? 0 },
-    { label: "Listings awaiting review", value: pendingListings ?? 0 },
+    { label: "Member listings to approve", value: pendingListings ?? 0, href: "/admin/approvals" },
   ];
 
   return (
@@ -36,6 +36,9 @@ export default async function AdminDashboard() {
           <div key={s.label} className="card p-5">
             <p className="text-3xl font-display">{s.value}</p>
             <p className="text-sm text-[var(--ink-3)]">{s.label}</p>
+            {"href" in s && s.href && (
+              <Link href={s.href} className="text-sm font-semibold" style={{ color: "var(--blue)" }}>Review now →</Link>
+            )}
           </div>
         ))}
       </div>

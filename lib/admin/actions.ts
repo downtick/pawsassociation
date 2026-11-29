@@ -329,6 +329,7 @@ export async function setListingApproved(listingId: string, approved: boolean) {
     }
   }
 
+  revalidatePath("/admin", "layout"); // nav Approvals count, /admin/approvals
   revalidatePath("/admin/listings");
   revalidatePath("/directory");
 }

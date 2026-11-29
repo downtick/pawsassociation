@@ -493,7 +493,7 @@ export async function sendListingReviewNotice(opts: {
   memberEmail: string;
   paying: boolean;
 }) {
-  const reviewUrl = `${SITE_URL}/admin/listings?tab=pending`;
+  const reviewUrl = `${SITE_URL}/admin/approvals`;
   const html = wrap(
     "A listing needs your approval",
     `<p><strong>${esc(opts.businessName)}</strong> (${esc(opts.city)}, ${esc(opts.state)}) was just created and is waiting in the review queue.</p>
@@ -502,7 +502,7 @@ export async function sendListingReviewNotice(opts: {
        <li>Status: ${opts.paying ? "<strong>Paying member</strong>" : "Not paid"}</li>
      </ul>
      <p style="margin:20px 0"><a href="${reviewUrl}" style="display:inline-block;background:${ORANGE};color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:12px 22px;border-radius:9px">Review and approve &rarr;</a></p>
-     <p style="font-size:13px;color:${MUTED}">Paying members' listings are at the top of the queue. Approving sends the member their "listing approved" email.</p>`
+     <p style="font-size:13px;color:${MUTED}">Paying members' listings are listed first. Approving sends the member their "listing approved" email.</p>`
   );
   const text = `${opts.businessName} (${opts.city}, ${opts.state}) needs approval.\nMember: ${opts.memberName} ${opts.memberEmail} (${opts.paying ? "paying" : "not paid"})\nReview: ${reviewUrl}`;
   return sendEmail({ to: adminNotifyAddress(), subject: `Approve listing: ${opts.businessName}`, html, text });
