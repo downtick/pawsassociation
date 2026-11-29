@@ -427,3 +427,59 @@ export async function sendRefundEmails(opts: {
   ]);
 }
 
+
+// ── Listing approved (paying members only; sent once per listing) ─────────
+// Short on purpose: one headline, a big "view it" button, then a bulleted
+// list of next steps, each with its own button.
+export async function sendListingApprovedEmail(opts: {
+  to: string;
+  firstName?: string | null;
+  businessName: string;
+  slug: string;
+  /** Business-type slugs, to open the learning hub filtered to their types. */
+  typeSlugs: string[];
+}) {
+  const listingUrl = `${SITE_URL}/members/${encodeURIComponent(opts.slug)}`;
+  const learnUrl = `${SITE_URL}/learn${opts.typeSlugs.length ? `?for=${opts.typeSlugs.map(encodeURIComponent).join(",")}` : ""}`;
+  const btn = (href: string, label: string, bg: string) =>
+    `<a href="${href}" style="display:inline-block;background:${bg};color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:9px 16px;border-radius:8px">${label}</a>`;
+  const item = (title: string, line: string, href: string, label: string) =>
+    `<tr><td style="padding:12px 0;border-top:1px solid ${HAIR}">
+       <p style="margin:0;color:${INK};font-weight:700">&bull;&nbsp; ${title}</p>
+       <p style="margin:2px 0 8px 14px;color:${MUTED};font-size:14px">${line}</p>
+       <div style="margin-left:14px">${btn(href, label, BLUE)}</div>
+     </td></tr>`;
+
+  const html = wrap(
+    "Your listing has been approved",
+    `<p>Hi ${esc(opts.firstName || "") || "there"},</p>
+     <p><strong>${esc(opts.businessName)}</strong> is now live in the ${esc(SITE.name)} directory. Take a look!</p>
+     <p style="margin:20px 0 26px"><a href="${listingUrl}" style="display:inline-block;background:${ORANGE};color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:13px 24px;border-radius:9px">View it online &rarr;</a></p>
+     <p style="margin:0 0 4px;color:${INK};font-weight:700">Make the most of it:</p>
+     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">
+       ${item("Add photos and details", "Photos and a description help planners choose you.", `${SITE_URL}/dashboard/profile`, "Edit my listing")}
+       ${item("Guides for your business", "Lessons and printables picked for your business type.", learnUrl, "See my resources")}
+       ${item("Printable signs &amp; forms", "Safety signs, booking agreement, rate sheet and more, with your name on them.", `${SITE_URL}/dashboard/downloads`, "Get downloads")}
+       ${item("Member badge", "Add the PAWS badge to your website and social pages.", `${SITE_URL}/dashboard/badge`, "Get my badge")}
+       ${item("Partner discounts", "Member pricing on rentals, tools and supplies.", `${SITE_URL}/dashboard/perks`, "See discounts")}
+     </table>
+     <p style="margin-top:20px;font-size:14px;color:${MUTED}">Booking requests from your listing land in your <a href="${SITE_URL}/dashboard/leads" style="color:${BLUE}">leads inbox</a> and are emailed to you as they arrive.</p>`
+  );
+  const text = [
+    `Hi ${opts.firstName || "there"},`,
+    ``,
+    `${opts.businessName} is now live in the ${SITE.name} directory.`,
+    `View it online: ${listingUrl}`,
+    ``,
+    `Make the most of it:`,
+    `- Add photos and details: ${SITE_URL}/dashboard/profile`,
+    `- Guides for your business: ${learnUrl}`,
+    `- Printable signs & forms: ${SITE_URL}/dashboard/downloads`,
+    `- Member badge: ${SITE_URL}/dashboard/badge`,
+    `- Partner discounts: ${SITE_URL}/dashboard/perks`,
+    ``,
+    `Booking requests land in your leads inbox: ${SITE_URL}/dashboard/leads`,
+  ].join("\n");
+
+  return sendEmail({ to: opts.to, subject: `${opts.businessName} is live on ${SITE.name}`, html, text });
+}

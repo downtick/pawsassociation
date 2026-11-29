@@ -28,7 +28,7 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
   return (
     <div className="max-w-2xl mx-auto">
       <Link href="/dashboard/articles" className="text-sm text-[var(--ink-3)] nav-link mb-4 inline-block">
-        Back to the course
+        Back to Course &amp; playbooks
       </Link>
       {article.lesson && (
         <p className="stepno">Lesson {article.lesson} of {MEMBER_ARTICLES.length}</p>

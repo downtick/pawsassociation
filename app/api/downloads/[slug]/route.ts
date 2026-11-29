@@ -3,6 +3,7 @@ import { getCurrentAccess } from "@/lib/access";
 import { createClient } from "@/lib/supabase/server";
 import { getDownload } from "@/content/downloads";
 import { buildDownload } from "@/lib/pdf/downloads";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 // Member-only PDF generation. Non-members are bounced to the public preview
 // page. Each file is generated on request and stamped with the member's
@@ -32,6 +33,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   const bytes = await buildDownload(slug, { preparedFor });
   if (!bytes) return NextResponse.json({ error: "Not found." }, { status: 404 });
+
+  // Feeds the dashboard's first-week checklist ("download your first
+  // printable"). Best-effort: a logging failure never blocks the file.
+  await createAdminClient()
+    .from("member_events")
+    .insert({ member_id: access.id, actor_id: access.id, event: "download", detail: { slug } })
+    .then(({ error }) => error && console.error("[downloads] event log failed:", error.message));
 
   return new NextResponse(Buffer.from(bytes), {
     headers: {

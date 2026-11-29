@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireActiveMember } from "@/lib/access";
-import { MEMBER_ARTICLES, PUBLIC_ARTICLES } from "@/content/articles";
+import { MEMBER_ARTICLES, PUBLIC_ARTICLES, PLAYBOOK_ARTICLES } from "@/content/articles";
+import { businessTypesFor } from "@/content/businessTypes";
+import { getCategory } from "@/lib/directory";
 
 export const metadata: Metadata = { title: "Grow Your Animal Business", robots: { index: false } };
 
@@ -30,6 +32,29 @@ export default async function GuidesPage() {
           </li>
         ))}
       </ol>
+
+      <section className="mb-12">
+        <h2 className="mb-1 text-xl">Playbooks</h2>
+        <p className="mb-4 text-sm" style={{ color: "var(--ink-3)" }}>
+          Hands-on trainings, some written for a specific kind of business.{" "}
+          <Link href="/learn" className="font-semibold" style={{ color: "var(--blue)" }}>Filter everything by business type</Link>.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {PLAYBOOK_ARTICLES.map((a) => {
+            const types = businessTypesFor(a.slug);
+            return (
+              <Link key={a.slug} href={`/dashboard/articles/${a.slug}`} className="card card-hover block p-5">
+                <span className="text-xs font-semibold uppercase" style={{ color: "var(--ink-3)", letterSpacing: ".06em" }}>
+                  {types ? types.map((t) => getCategory(t)?.name).filter(Boolean).join(" · ") : "Every animal business"}
+                </span>
+                <span className="mt-1 block font-semibold" style={{ color: "var(--ink)" }}>{a.title}</span>
+                <span className="text-sm" style={{ color: "var(--ink-3)" }}>{a.summary}</span>
+                {a.download && <span className="badge mt-2 inline-flex !px-2 !py-0.5 text-[10px]">Includes download</span>}
+              </Link>
+            );
+          })}
+        </div>
+      </section>
 
       <section className="mb-4">
         <h2 className="mb-3 text-xl">Public guides</h2>

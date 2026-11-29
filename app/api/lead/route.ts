@@ -3,6 +3,7 @@ import { LeadSchema } from "@/lib/schemas";
 import { sendLeadNotification, sendLeadAdminNotice } from "@/lib/emails";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { sendUnclaimedLeadNudge } from "@/lib/leadNudge";
 
 // Public directory lead form → store the lead + email the member (Reply-To
 // the inquirer) + silent admin copy. Uses the service-role client because
@@ -63,7 +64,7 @@ export async function POST(request: NextRequest) {
   // replayed against a hidden/unapproved listing id.
   const { data: listing } = await db
     .from("public_listings")
-    .select("id, business_name, category_name, contact_name, profile_id")
+    .select("id, slug, business_name, category_name, contact_name, profile_id")
     .eq("id", listingId)
     .maybeSingle();
   if (!listing) {
@@ -103,6 +104,12 @@ export async function POST(request: NextRequest) {
         lead: { name, email, phone, eventDate, message },
       }).catch((err) => console.error("Lead notification error:", err));
     }
+  }
+
+  // Unclaimed: tell the business a request is waiting (no requester details).
+  if (!listing.profile_id) {
+    await sendUnclaimedLeadNudge({ id: listing.id, slug: listing.slug, business_name: listing.business_name })
+      .catch((err) => console.error("Lead nudge error:", err));
   }
 
   await sendLeadAdminNotice({

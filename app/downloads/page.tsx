@@ -6,7 +6,7 @@ import DownloadPreview from "@/components/DownloadPreview";
 export const metadata: Metadata = {
   title: "Printable signs, forms & templates for animal businesses",
   description:
-    "20 printable tools for animal businesses: petting zoo safety signs, rate sheet, booking agreement and deposit receipt templates, animal health records, incident reports, a mileage log, a marketing calendar, and a fillable flyer — included with PAWS membership.",
+    `${DOWNLOADS.length} printable tools for animal businesses: petting zoo safety signs, rate sheet, booking agreement and deposit receipt templates, animal health records, incident reports, a mileage log, a marketing calendar, and a fillable flyer — included with PAWS membership.`,
   alternates: { canonical: "/downloads" },
 };
 

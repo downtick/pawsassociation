@@ -3,6 +3,9 @@ import Link from "next/link";
 import { PUBLIC_ARTICLES, MEMBER_ARTICLES } from "@/content/articles";
 import ContentNotice from "@/components/ContentNotice";
 import Icon from "@/components/Icon";
+import ResourceLibrary from "@/components/ResourceLibrary";
+import { libraryItems } from "@/content/library";
+import { DIRECTORY } from "@/lib/directory";
 
 export const metadata: Metadata = {
   title: "Learning hub — hiring guides & how to market an animal business",
@@ -11,9 +14,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/learn" },
 };
 
-const PUBLIC_CATEGORIES = ["Hiring Guides", "Safety", "Business"] as const;
-
 export default function LearnPage() {
+  // One library: free guides, course lessons (public opening + members-only
+  // remainder) and member downloads, filterable by business type.
+  const items = libraryItems();
+  const types = DIRECTORY.categories.map((c) => ({ slug: c.slug, name: c.name }));
+
   return (
     <section className="section">
       <div className="wrap">
@@ -25,6 +31,10 @@ export default function LearnPage() {
           tools are part of PAWS membership.
         </p>
         <div className="mt-6 max-w-2xl"><ContentNotice /></div>
+
+        <div className="mb-14">
+          <ResourceLibrary items={items} types={types} />
+        </div>
 
         {/* ── The course ── */}
         <div className="panel mb-12">
@@ -57,23 +67,6 @@ export default function LearnPage() {
           </ol>
         </div>
 
-        {PUBLIC_CATEGORIES.map((cat) => {
-          const items = PUBLIC_ARTICLES.filter((a) => a.category === cat);
-          if (items.length === 0) return null;
-          return (
-            <div key={cat} className="mb-10">
-              <h2 className="mb-3 text-xl">{cat}</h2>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {items.map((a) => (
-                  <Link key={a.slug} href={`/learn/${a.slug}`} className="card card-hover block p-5">
-                    <h3 className="mb-1 font-semibold">{a.title}</h3>
-                    <p className="text-sm" style={{ color: "var(--ink-3)" }}>{a.summary}</p>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          );
-        })}
       </div>
     </section>
   );

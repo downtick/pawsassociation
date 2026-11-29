@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PUBLIC_ARTICLES, MEMBER_ARTICLES, getArticleBySlug } from "@/content/articles";
+import { PUBLIC_ARTICLES, MEMBER_ARTICLES, PLAYBOOK_ARTICLES, getArticleBySlug } from "@/content/articles";
 import { getDownload } from "@/content/downloads";
 import { getCurrentAccess } from "@/lib/access";
 import ContentNotice from "@/components/ContentNotice";
@@ -46,7 +46,7 @@ export default async function LearnArticlePage({ params }: { params: Promise<{ s
     publisher: { "@type": "Organization", name: SITE.fullName, url: SITE.url },
   };
 
-  const siblings = article.memberOnly ? MEMBER_ARTICLES : PUBLIC_ARTICLES;
+  const siblings = article.memberOnly ? PLAYBOOK_ARTICLES : PUBLIC_ARTICLES;
   const related = article.lesson
     ? MEMBER_ARTICLES.filter((a) => a.lesson === (article.lesson ?? 0) + 1)
     : siblings.filter((a) => a.slug !== article.slug && a.category === article.category).slice(0, 2);
@@ -62,7 +62,7 @@ export default async function LearnArticlePage({ params }: { params: Promise<{ s
         </nav>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           {article.memberOnly && (
-            <span className="badge"><Icon name="badge" /> Member lesson</span>
+            <span className="badge"><Icon name="badge" /> {article.lesson ? "Member lesson" : "Member playbook"}</span>
           )}
         </div>
         <h1 className="mt-3 text-3xl sm:text-4xl">{article.title}</h1>
@@ -85,7 +85,7 @@ export default async function LearnArticlePage({ params }: { params: Promise<{ s
               <h2 className="text-xl">Keep reading with a PAWS membership</h2>
               {article.outline && (
                 <>
-                  <p className="text-sm" style={{ color: "var(--ink-2)" }}>The rest of this lesson covers:</p>
+                  <p className="text-sm" style={{ color: "var(--ink-2)" }}>The rest of this {article.lesson ? "lesson" : "playbook"} covers:</p>
                   <ul className="ticks">
                     {article.outline.map((o) => (
                       <li key={o}><Icon name="check" />{o}</li>
@@ -111,7 +111,7 @@ export default async function LearnArticlePage({ params }: { params: Promise<{ s
                 )}
               </div>
               <p className="fineprint">
-                Membership includes all {MEMBER_ARTICLES.length} lessons, every printable
+                Membership includes all {MEMBER_ARTICLES.length} course lessons, {PLAYBOOK_ARTICLES.length} playbooks, every printable
                 download, your directory listing, and partner discounts.
               </p>
             </div>
@@ -137,7 +137,7 @@ export default async function LearnArticlePage({ params }: { params: Promise<{ s
               <Link href="/directory" className="font-semibold" style={{ color: "var(--blue)" }}>
                 Search the member directory
               </Link>{" "}
-              — free, with requests going straight to the operator. Operators:{" "}
+              — free to search and to send a booking request. Operators:{" "}
               <Link href="/join" className="font-semibold" style={{ color: "var(--blue)" }}>
                 join {SITE.name}
               </Link>{" "}

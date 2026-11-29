@@ -409,6 +409,109 @@ const bookingTracker: Builder = async (ctx) => {
   return d.save();
 };
 
+
+// ── Playbook companions (added 2026-11) ─────────────────────────────────────
+
+const heatWeatherPlan: Builder = async (ctx) => {
+  const d = await PawsDoc.create("Heat & Weather Plan", ctx);
+  d.title("Heat & Weather Plan", "Make the hard calls now, with your veterinarian, so every handler makes the same call on event day.");
+  d.h2("The day before");
+  d.checklist([
+    "Checked the forecast for the event hours, not just the daily high",
+    "Confirmed shade at the setup spot (venue shade, or we bring a canopy)",
+    "Told the client our weather policy and how we'll reach them if plans change",
+    "Packed extra water, buckets, and cooling supplies",
+  ]);
+  d.h2("Our limits (set with our veterinarian)");
+  d.fields(["Conditions where we shorten a visit", "Conditions where we end a visit", "Conditions where we reschedule", "Animals that need extra care in heat"], 1);
+  d.h2("On site");
+  d.checklist([
+    "Water available to every animal the whole visit",
+    "Rest rotation set: each animal gets a break every ______ minutes",
+    "One handler assigned to watch for signs of stress",
+    "Lightning or high wind: animals loaded, guests cleared, call the client",
+  ]);
+  d.h2("What we tell the client");
+  d.lines(4, "Our wording for a shortened visit or reschedule");
+  d.tip("Put your weather and heat policy in your booking agreement so a shortened visit is never a surprise.");
+  return d.save();
+};
+
+const goatYogaSignIn: Builder = async (ctx) => {
+  const d = await PawsDoc.create("Goat Yoga Sign-In Sheet", { ...ctx, landscape: true });
+  d.title("Goat Yoga Class Sign-In Sheet", "One sheet per class. Check the waiver and photo columns before the goats come in.");
+  d.fields(["Class date and time", "Host location", "Instructor"], 2);
+  d.table(["Name", "Email", "Phone", "Waiver signed", "OK in photos"], [0.26, 0.3, 0.18, 0.13, 0.13], 15, 24);
+  return d.save();
+};
+
+const schoolOneSheet: Builder = async (ctx) => {
+  const d = await PawsDoc.create("School Program One-Sheet", ctx);
+  d.title("School Program One-Sheet", "Fill this in once and send it with every school or library inquiry. Teachers forward it to whoever approves the booking.");
+  d.fields(["Program name", "Grade range", "Topics covered (habitats, life cycles, adaptations...)"], 1);
+  d.fields(["Program length", "Group size (max per session)", "Sessions per visit", "Space needed (indoor / outdoor)", "Power or table needs", "Setup time"], 2);
+  d.h2("Animals that come");
+  d.lines(3, "Animals and how students meet them (watch, touch, hold)");
+  d.h2("What students take away");
+  d.lines(3, "Three things students will know after the program");
+  d.h2("Booking");
+  d.fields(["How far ahead to book", "Deposit and payment terms", "Insurance certificate available on request?", "Contact name, phone, email"], 1);
+  return d.save();
+};
+
+const leadReplyScripts: Builder = async (ctx) => {
+  const d = await PawsDoc.create("Booking Request Reply Scripts", ctx);
+  d.title("Booking Request Reply Scripts", "Fill in the blanks once, save them on your phone, and answer every request within the hour.");
+  const script = (h: string, text: string, asks: string[]) => {
+    d.h2(h);
+    d.para(text);
+    d.checklist(asks);
+  };
+  script(
+    "Birthday party",
+    "Hi ______, thanks for reaching out about ______'s party on ______! We'd love to be there. Our ______ package includes ______ for ______ minutes. To confirm the price, could you tell me:",
+    ["Address (for travel)", "Number of kids and their ages", "Setup surface and shade", "Start time"],
+  );
+  script(
+    "School, daycare, or library",
+    "Hi ______, thank you for thinking of us for ______. Our ______ program runs ______ minutes for up to ______ students. I've attached our program one-sheet. A few questions:",
+    ["Date options and session times", "Number of students and grades", "Indoor or outdoor space", "Does your district need a certificate of insurance?"],
+  );
+  script(
+    "Wedding",
+    "Hi ______, congratulations! We'd be honored to be part of your day on ______. Here's how ______ works at weddings: ______. To check availability:",
+    ["Venue name and its vendor rules", "Ceremony and reception times", "Guest count", "Your planner's contact"],
+  );
+  script(
+    "Corporate or company picnic",
+    "Hi ______, thanks for the inquiry for ______. For company events we usually recommend ______. To send a quote:",
+    ["Date, hours, and location", "Expected headcount (adults and kids)", "Who signs the agreement and pays the invoice", "Certificate of insurance name and address"],
+  );
+  script(
+    "Fair or festival",
+    "Hi ______, thank you for considering us for ______. Here's our setup: ______ footprint, ______ animals, ______ hours per day. To apply:",
+    ["Vendor application and deadline", "Fee or pay structure", "Space, water, and power", "Load-in and load-out times"],
+  );
+  d.h2("When a request goes quiet (send after 2–3 days)");
+  d.para("Hi ______, just checking in on ______ for ______. That date is still open on our calendar. Want me to hold it for you?");
+  d.h2("Attach with every reply");
+  d.checklist(["Rate sheet", "Two or three event photos", "Link to your PAWS listing", "Insurance information, if they asked"]);
+  return d.save();
+};
+
+const photoShotList: Builder = async (ctx) => {
+  const d = await PawsDoc.create("Event Photo Shot List", ctx);
+  d.title("Event Photo Shot List", "Tape this inside the trailer door. Take the shots before you start loading up.");
+  d.h2("Before guests arrive");
+  d.checklist(["Full setup from a distance, with the venue in the background", "Your sign, banner, or trailer with your business name", "Each animal's close-up portrait", "Clean pen and hand-wash station"]);
+  d.h2("During the event");
+  d.checklist(["Wide shot of guests enjoying the animals", "A handler helping a guest (shows supervision)", "Hands petting an animal (no faces needed)", "A smiling adult or the host (ask first)", "One short video clip, 10–20 seconds"]);
+  d.h2("Afterward");
+  d.checklist(["Animals relaxed after the event", "Thank-you photo with the host (ask first)", "Name files: date-venue-shot", "Pick your best three for your listing and social pages"]);
+  d.tip("Never post a child's face without a parent's permission. When in doubt, shoot hands, backs, and animals.");
+  return d.save();
+};
+
 export const BUILDERS: Record<string, Builder> = {
   "hand-washing-sign": (ctx) => sign("Please wash your hands", "after visiting the animals. Soap and water or sanitizer, every time.", ctx, "Hand Washing Sign"),
   "ask-before-petting-sign": (ctx) => sign("Ask before petting", "Our animals are friendly — please check with a handler first.", ctx, "Ask Before Petting Sign"),
@@ -430,6 +533,12 @@ export const BUILDERS: Record<string, Builder> = {
   "booking-follow-up-tracker": bookingTracker,
   "marketing-calendar": marketingCalendar,
   "flyer-template": flyer,
+  "rider-rules-sign": (ctx) => sign("Riders: closed-toe shoes, helmets on", "A handler decides each rider. Please ask about age and size limits.", ctx, "Rider Rules Sign"),
+  "heat-and-weather-plan": heatWeatherPlan,
+  "goat-yoga-sign-in-sheet": goatYogaSignIn,
+  "school-program-one-sheet": schoolOneSheet,
+  "lead-reply-scripts": leadReplyScripts,
+  "photo-shot-list": photoShotList,
 };
 
 export async function buildDownload(slug: string, ctx: BuildContext): Promise<Uint8Array | null> {

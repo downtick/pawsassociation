@@ -19,6 +19,15 @@ const PAGE_SIZE = 100;
 // categories two ways (category_id, and the listing_categories join table), so
 // a bare `categories(name)` is ambiguous and PostgREST returns an error — which
 // rendered as an empty page ("0 listings") before this was fixed.
+type OwnerProfile = {
+  email: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  membership_status: string;
+  comp_until: string | null;
+};
+type Row = Listing & { categories: { name: string } | null; profiles?: OwnerProfile | null };
+
 export default async function AdminListingsPage({
   searchParams,
 }: {
@@ -36,24 +45,49 @@ export default async function AdminListingsPage({
     db.from("listings").select("id", { count: "exact", head: true }).eq("approved", true),
   ]);
 
+  // Member-owned listings are pinned above the pre-seeded imports, paying
+  // members first (newest edit first), so they never get buried in the queue.
+  // They are few, so they're fetched whole and shown on page 1 only; the
+  // paginated list below is the unclaimed imports.
+  let ownedQuery = db
+    .from("listings")
+    .select("*, categories!category_id(name), profiles!profile_id(email, first_name, last_name, membership_status, comp_until)")
+    .eq("approved", !showPending)
+    .not("profile_id", "is", null)
+    .order("updated_at", { ascending: false })
+    .limit(300);
   let query = db
     .from("listings")
     .select("*, categories!category_id(name)", { count: "exact" })
     .eq("approved", !showPending)
+    .is("profile_id", null)
     .order("business_name", { ascending: true })
     .range((pageNum - 1) * PAGE_SIZE, pageNum * PAGE_SIZE - 1);
-  if (term) query = query.or(`business_name.ilike.%${term}%,city.ilike.%${term}%,state.ilike.%${term}%`);
-  const { data, count, error } = await query;
+  if (term) {
+    const f = `business_name.ilike.%${term}%,city.ilike.%${term}%,state.ilike.%${term}%`;
+    query = query.or(f);
+    ownedQuery = ownedQuery.or(f);
+  }
+  const [{ data, count, error }, owned] = await Promise.all([query, ownedQuery]);
   if (error) console.error("Admin listings query failed:", error);
+  if (owned.error) console.error("Admin owned listings query failed:", owned.error);
 
-  const listings = (data ?? []) as (Listing & { categories: { name: string } | null })[];
+  const listings = (data ?? []) as Row[];
+  const now = Date.now();
+  const isPaying = (p: OwnerProfile | null) =>
+    Boolean(p && (p.membership_status === "active" || p.membership_status === "past_due" || (p.comp_until && Date.parse(p.comp_until) > now)));
+  const ownedRows = ((owned.data ?? []) as Row[]).sort(
+    (a, b) => Number(isPaying(b.profiles ?? null)) - Number(isPaying(a.profiles ?? null))
+  );
+  const payingCount = ownedRows.filter((l) => isPaying(l.profiles ?? null)).length;
+  const showOwned = pageNum === 1 && ownedRows.length > 0;
   const totalPages = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
   const href = (over: Record<string, string>) => {
     const p = new URLSearchParams({ tab: showPending ? "pending" : "live", ...(term ? { q: term } : {}), ...over });
     return `/admin/listings?${p.toString()}`;
   };
 
-  const Row = ({ l }: { l: (typeof listings)[number] }) => (
+  const ListingRow = ({ l }: { l: Row }) => (
     <tr className="border-b align-top" style={{ borderColor: "var(--rule)" }}>
       <td className="p-3">
         <p className="font-semibold">{l.business_name}</p>
@@ -67,7 +101,19 @@ export default async function AdminListingsPage({
         )}
       </td>
       <td className="p-3 text-xs" style={{ color: "var(--ink-3)" }}>
-        {l.profile_id ? "Claimed" : "Unclaimed (pre-seeded)"}
+        {!l.profile_id ? (
+          "Unclaimed (pre-seeded)"
+        ) : isPaying(l.profiles ?? null) ? (
+          <span className="pill on">Paying member</span>
+        ) : (
+          <span>Member, not paid ({l.profiles?.membership_status ?? "unknown"})</span>
+        )}
+        {l.profiles && (
+          <p className="mt-1">
+            {[l.profiles.first_name, l.profiles.last_name].filter(Boolean).join(" ")}
+            {l.profiles.email ? ` · ${l.profiles.email}` : ""}
+          </p>
+        )}
         {l.featured && <span className="pill on ml-2">Featured</span>}
       </td>
       <td className="p-3">
@@ -103,14 +149,28 @@ export default async function AdminListingsPage({
         <p className="form-error mb-4">Couldn&apos;t load listings: {error.message}</p>
       )}
 
+      {showOwned && (
+        <>
+          <h2 className="mb-2 text-lg">
+            Member listings ({ownedRows.length}{payingCount ? `, ${payingCount} paying` : ""})
+          </h2>
+          <div className="card mb-8 overflow-hidden">
+            <table className="w-full text-sm">
+              <tbody>{ownedRows.map((l) => <ListingRow key={l.id} l={l} />)}</tbody>
+            </table>
+          </div>
+          <h2 className="mb-2 text-lg">Unclaimed imports</h2>
+        </>
+      )}
+
       {listings.length === 0 ? (
         <p className="mb-8 text-sm" style={{ color: "var(--ink-3)" }}>
-          {term ? "No listings match that search." : showPending ? "Queue is clear." : "No live listings."}
+          {term ? "No unclaimed listings match that search." : showPending ? "No unclaimed listings waiting." : "No live unclaimed listings."}
         </p>
       ) : (
         <div className="card overflow-hidden">
           <table className="w-full text-sm">
-            <tbody>{listings.map((l) => <Row key={l.id} l={l} />)}</tbody>
+            <tbody>{listings.map((l) => <ListingRow key={l.id} l={l} />)}</tbody>
           </table>
         </div>
       )}

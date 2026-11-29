@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 import { COURSE } from "./course";
+import { GUIDES } from "./guides";
+import { TRAININGS } from "./trainings";
+import { PLAYBOOKS } from "./playbooks";
 
 export interface ArticleContent {
   slug: string;
@@ -66,8 +69,8 @@ const PUBLIC_LIST: ArticleContent[] = [
           normal; get the balance due date and cancellation terms in writing.
         </p>
         <p>
-          Search the PAWS directory for petting zoos near you — free, and your
-          request goes straight to the operator.
+          Search the PAWS directory for petting zoos near you. It&apos;s free
+          to search and to send a booking request.
         </p>
       </>
     ),
@@ -111,8 +114,8 @@ const PUBLIC_LIST: ArticleContent[] = [
           <li>Is there a photo window before guests arrive? Ten quiet minutes with the couple beats fighting the crowd.</li>
         </ul>
         <p>
-          Browse beer burro services in the PAWS directory — free to search,
-          with requests going straight to the operator.
+          Browse beer burro services in the PAWS directory. It&apos;s free to
+          search and to send a booking request.
         </p>
       </>
     ),
@@ -317,10 +320,13 @@ const PUBLIC_LIST: ArticleContent[] = [
 
 ];
 
-export const ARTICLES: ArticleContent[] = [...PUBLIC_LIST, ...COURSE];
+export const ARTICLES: ArticleContent[] = [...PUBLIC_LIST, ...GUIDES, ...COURSE, ...TRAININGS, ...PLAYBOOKS];
 
 export const PUBLIC_ARTICLES = ARTICLES.filter((a) => !a.memberOnly);
-export const MEMBER_ARTICLES = ARTICLES.filter((a) => a.memberOnly).sort((a, b) => (a.lesson ?? 99) - (b.lesson ?? 99));
+/** The numbered "Grow Your Animal Business" course. */
+export const MEMBER_ARTICLES = ARTICLES.filter((a) => a.memberOnly && a.lesson).sort((a, b) => (a.lesson ?? 99) - (b.lesson ?? 99));
+/** Members-only playbooks and trainings outside the numbered course. */
+export const PLAYBOOK_ARTICLES = ARTICLES.filter((a) => a.memberOnly && !a.lesson);
 
 export function getArticleBySlug(slug: string): ArticleContent | undefined {
   return ARTICLES.find((a) => a.slug === slug);

@@ -208,6 +208,11 @@ create table if not exists listing_private_contacts (
   created_at timestamptz not null default now()
 );
 create index if not exists listing_private_contacts_email_idx on listing_private_contacts(lower(email));
+-- Outreach to unclaimed listings (lib/leadNudge.ts): opt-out from the /stop
+-- link (or loaded from Sendy unsubscribes), and when the last "someone asked
+-- about booking you" email went out (at most one per 30 days).
+alter table listing_private_contacts add column if not exists outreach_opt_out boolean not null default false;
+alter table listing_private_contacts add column if not exists lead_nudge_at timestamptz;
 
 -- ============================================================================
 -- leads — inquiries from the public directory lead form. The killer member

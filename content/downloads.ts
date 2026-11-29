@@ -376,6 +376,111 @@ export const DOWNLOADS: DownloadMeta[] = [
     ],
     lessonSlug: "repeat-bookings-past-customers",
   },
+
+  // ── Added 2026-11: playbook companions ──
+  {
+    slug: "rider-rules-sign",
+    headline: "Riders: closed-toe shoes, helmets on",
+    title: "Rider Rules Sign for Pony Rides & Camel Rides",
+    summary: "A large printable sign for your ride line: shoes, helmets, and asking a handler about limits.",
+    description:
+      "Most ride-line arguments start with a rule the parent never saw. This sign puts the basics where the line forms: closed-toe shoes, helmets on, and a handler decides each rider. Large type, landscape, with your business name at the bottom.",
+    group: "Event signs",
+    kind: "sign",
+    pages: "1 page, landscape",
+    whatsInside: [
+      "Large-type rider rules headline readable from the back of the line",
+      "A line pointing parents to a handler for age and size limits",
+      "Your business name printed at the bottom",
+      "Letter size; laminate for outdoor use",
+    ],
+    lessonSlug: "pony-ride-line-management",
+  },
+  {
+    slug: "heat-and-weather-plan",
+    title: "Heat & Weather Plan for Outdoor Animal Events",
+    summary: "A one-page plan: shade, water, rest rotation, and when you cut a visit short.",
+    description:
+      "Decide the hard calls before event day, not in the heat of it. This plan records your shade and water setup, rest rotation, the conditions that end a visit early, and the wording you give clients, so every handler makes the same call.",
+    group: "Business forms",
+    kind: "form",
+    pages: "1–2 pages, portrait",
+    whatsInside: [
+      "Pre-event weather check with go / adjust / reschedule calls",
+      "Shade, water, and rest-rotation setup checklist",
+      "Conditions that end a visit early, set with your veterinarian",
+      "Client wording for weather changes and reschedules",
+    ],
+    lessonSlug: "heat-and-weather-plans",
+  },
+  {
+    slug: "goat-yoga-sign-in-sheet",
+    title: "Goat Yoga Class Sign-In Sheet",
+    summary: "A class roster with waiver-signed and photo-permission columns.",
+    description:
+      "One sheet per class: who came, whether their waiver is on file, and whether they're OK appearing in photos. Bring it to every studio or brewery session so the host and you have the same headcount.",
+    group: "Business forms",
+    kind: "table",
+    pages: "1 page, landscape",
+    whatsInside: [
+      "Class date, host location, and instructor",
+      "Name, email, and phone for each guest",
+      "Waiver-signed and photo-permission checkoffs",
+      "Space for 15 guests per page",
+    ],
+    lessonSlug: "goat-yoga-studio-partnerships",
+  },
+  {
+    slug: "school-program-one-sheet",
+    title: "School Program One-Sheet Template",
+    summary: "Describe your education program on one page: topics, grades, length, and setup.",
+    description:
+      "Teachers and librarians book what they can forward to a principal. This one-sheet lays out your program's topics, grade range, length, group size, space needs, and what students take away, so the person who found you can get it approved.",
+    group: "Marketing tools",
+    kind: "form",
+    pages: "1 page, portrait",
+    whatsInside: [
+      "Program name, topics, and grade range",
+      "Length, group size, and space and power needs",
+      "Animals that come and how students interact with them",
+      "Booking details and what teachers receive afterward",
+    ],
+    lessonSlug: "school-programs-that-book",
+  },
+  {
+    slug: "lead-reply-scripts",
+    title: "Booking Request Reply Scripts",
+    summary: "Fill-in reply scripts for birthday, school, wedding, corporate, and fair requests.",
+    description:
+      "Speed wins bookings, and a blank email slows you down. These fill-in scripts cover the five request types you see most, with the questions to ask in each, so you can answer a request from your phone between events.",
+    group: "Marketing tools",
+    kind: "form",
+    pages: "2 pages, portrait",
+    whatsInside: [
+      "Five reply scripts with blanks for your details",
+      "The must-ask questions for each event type",
+      "A follow-up script for requests that go quiet",
+      "A checklist for what to attach: rate sheet, photos, insurance info",
+    ],
+    lessonSlug: "answer-leads-fast",
+  },
+  {
+    slug: "photo-shot-list",
+    title: "Event Photo Shot List",
+    summary: "The 15 shots worth taking at every event, with a photo-permission reminder.",
+    description:
+      "Good photos are the cheapest marketing you have, and most operators forget to take them until loading up. Tape this shot list inside your trailer door and check off the shots that sell your next booking.",
+    group: "Marketing tools",
+    kind: "form",
+    pages: "1 page, portrait",
+    whatsInside: [
+      "Setup, animal close-up, and wide-scene shots",
+      "Action shots that show guests enjoying the animals",
+      "A photo-permission reminder before posting any child",
+      "Quick tips for light and framing on a phone",
+    ],
+    lessonSlug: "photos-that-get-booked",
+  },
 ];
 
 export const DOWNLOAD_GROUPS = ["Event signs", "Business forms", "Marketing tools"] as const;

@@ -23,3 +23,20 @@ export function verifyUnsubscribeToken(profileId: string, token: string): boolea
     return false;
   }
 }
+
+// Opt-out links for outreach to UNCLAIMED listings (no account yet), keyed
+// by listing id: /stop?l=<listing id>&t=<sig>. Separate prefix so a member
+// unsubscribe token can never be replayed as a listing opt-out or back.
+export function listingStopToken(listingId: string): string {
+  return createHmac("sha256", key()).update(`listing-stop:${listingId}`).digest("base64url");
+}
+
+export function verifyListingStopToken(listingId: string, token: string): boolean {
+  try {
+    const a = Buffer.from(listingStopToken(listingId));
+    const b = Buffer.from(token);
+    return a.length === b.length && timingSafeEqual(a, b);
+  } catch {
+    return false;
+  }
+}

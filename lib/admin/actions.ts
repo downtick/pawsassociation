@@ -1,9 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { sendHeldLeadsToNewOwner } from "@/lib/leadNudge";
 import { requireAdmin } from "@/lib/access";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sendWelcomeEmail } from "@/lib/emails";
+import { sendWelcomeEmail, sendListingApprovedEmail } from "@/lib/emails";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://pawsassociation.com";
 
@@ -321,10 +322,74 @@ export async function setListingApproved(listingId: string, approved: boolean) {
       event: approved ? "profile_approved" : "profile_unapproved",
       detail: { business_name: listing.business_name },
     });
+    if (approved) {
+      await sendApprovedEmailOnce(listingId, listing.profile_id, admin.id).catch((err) =>
+        console.error("Listing approved email error:", err)
+      );
+    }
   }
 
   revalidatePath("/admin/listings");
   revalidatePath("/directory");
+}
+
+// "Your listing is approved" email: paying members only (active, past_due,
+// or a current comp), and only the FIRST approval of a given listing, so
+// re-approving after an edit doesn't email them again. The send is recorded
+// as a member_events row, which is also what makes it once-only.
+async function sendApprovedEmailOnce(listingId: string, profileId: string, adminId: string) {
+  const db = createAdminClient();
+  const { data: prior } = await db
+    .from("member_events")
+    .select("id")
+    .eq("member_id", profileId)
+    .eq("event", "listing_approved_email")
+    .contains("detail", { listing_id: listingId })
+    .limit(1);
+  if (prior?.length) return;
+
+  const { data: member } = await db
+    .from("profiles")
+    .select("email, first_name, membership_status, comp_until")
+    .eq("id", profileId)
+    .single();
+  if (!member?.email) return;
+  const paying =
+    member.membership_status === "active" ||
+    member.membership_status === "past_due" ||
+    (member.comp_until && Date.parse(member.comp_until) > Date.now());
+  if (!paying) return;
+
+  const { data: l } = await db
+    .from("listings")
+    .select("slug, business_name, categories!category_id(slug), listing_categories(categories(slug))")
+    .eq("id", listingId)
+    .single();
+  if (!l) return;
+  type Cat = { slug: string } | { slug: string }[] | null;
+  const slugsOf = (c: Cat) => (Array.isArray(c) ? c.map((x) => x.slug) : c ? [c.slug] : []);
+  const typeSlugs = [
+    ...new Set([
+      ...slugsOf(l.categories as Cat),
+      ...((l.listing_categories as { categories: Cat }[] | null) ?? []).flatMap((lc) => slugsOf(lc.categories)),
+    ]),
+  ];
+
+  const res = await sendListingApprovedEmail({
+    to: member.email,
+    firstName: member.first_name,
+    businessName: l.business_name,
+    slug: l.slug,
+    typeSlugs,
+  });
+  if (res.ok) {
+    await db.from("member_events").insert({
+      member_id: profileId,
+      actor_id: adminId,
+      event: "listing_approved_email",
+      detail: { listing_id: listingId, business_name: l.business_name },
+    });
+  }
 }
 
 // Hands a pre-seeded listing to the member who claimed it, after the admin
@@ -339,7 +404,7 @@ export async function transferListing(listingId: string, rawEmail: string): Prom
 
   const { data: member } = await db
     .from("profiles")
-    .select("id, membership_status, comp_until")
+    .select("id, email, first_name, membership_status, comp_until")
     .ilike("email", email)
     .maybeSingle();
   if (!member) return { ok: false, message: `No member with ${email}. They need to join first.` };
@@ -372,11 +437,26 @@ export async function transferListing(listingId: string, rawEmail: string): Prom
     detail: { listing_id: listingId, business_name: moved.business_name },
   });
 
+  // Requests collected while the listing was unclaimed now belong to the
+  // member (they show in /dashboard/leads); email them so none are missed.
+  const held = await sendHeldLeadsToNewOwner({
+    listingId,
+    businessName: moved.business_name,
+    to: member.email,
+    firstName: member.first_name,
+  }).catch((err) => {
+    console.error("Held leads email error:", err);
+    return 0;
+  });
+
   revalidatePath("/admin/listings");
   revalidatePath(`/admin/members/${member.id}`);
   revalidatePath(`/members/${moved.slug}`);
   revalidatePath("/directory");
-  return { ok: true, message: `Moved "${moved.business_name}" to ${email}.` };
+  return {
+    ok: true,
+    message: `Moved "${moved.business_name}" to ${email}.${held ? ` Emailed them ${held} waiting request${held === 1 ? "" : "s"}.` : ""}`,
+  };
 }
 
 export async function setListingFeatured(listingId: string, featured: boolean) {
