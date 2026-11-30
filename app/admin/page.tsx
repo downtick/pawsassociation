@@ -2,15 +2,16 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { memberNumberDigits } from "@/lib/membership";
 import { requireAdmin } from "@/lib/access";
+import { NOT_TEST_EMAIL_FILTER, isTestEmail } from "@/lib/testAccounts";
 
 export default async function AdminDashboard() {
   await requireAdmin();
   const supabase = await createClient();
 
   const [{ count: active }, { count: lapsed }, { count: comped }, { count: pendingListings }] = await Promise.all([
-    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "member").eq("membership_status", "active"),
-    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "member").in("membership_status", ["lapsed", "canceled"]),
-    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "member").eq("billing_source", "comp"),
+    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "member").eq("membership_status", "active").or(NOT_TEST_EMAIL_FILTER),
+    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "member").in("membership_status", ["lapsed", "canceled"]).or(NOT_TEST_EMAIL_FILTER),
+    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "member").eq("billing_source", "comp").or(NOT_TEST_EMAIL_FILTER),
     supabase.from("listings").select("id", { count: "exact", head: true }).eq("approved", false).not("profile_id", "is", null),
   ]);
 
@@ -66,7 +67,7 @@ export default async function AdminDashboard() {
                     {[p.first_name, p.last_name].filter(Boolean).join(" ") || "—"}
                   </Link>
                 </td>
-                <td className="p-3">{p.email}</td>
+                <td className="p-3">{p.email}{isTestEmail(p.email) && <span className="pill soon ml-2">Test</span>}</td>
                 <td className="p-3 mono">{memberNumberDigits(p.member_number)}</td>
                 <td className="p-3 capitalize">{p.role}</td>
                 <td className="p-3">{new Date(p.created_at).toLocaleDateString()}</td>

@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { memberNumberDigits } from "@/lib/membership";
 import { requireAdmin } from "@/lib/access";
 import { getAuthActivity, formatDay } from "@/lib/admin/authActivity";
+import { isTestEmail } from "@/lib/testAccounts";
 
 export default async function AdminMembersPage({
   searchParams,
@@ -86,6 +87,7 @@ export default async function AdminMembersPage({
                 </td>
                 <td className="p-3">
                   {m.email}
+                  {isTestEmail(m.email) && <span className="pill soon ml-2">Test</span>}
                   <span
                     className="block text-xs font-semibold"
                     style={{ color: a?.email_confirmed_at ? "var(--good)" : "var(--danger)" }}

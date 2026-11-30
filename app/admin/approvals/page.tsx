@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/access";
 import { createAdminClient } from "@/lib/supabase/admin";
 import ListingActions from "@/components/admin/ListingActions";
+import { isTestEmail } from "@/lib/testAccounts";
 
 export const metadata: Metadata = { title: "Approvals" };
 export const dynamic = "force-dynamic";
@@ -56,7 +57,8 @@ export default async function ApprovalsPage() {
     .eq("role", "member")
     .order("created_at", { ascending: false })
     .limit(500);
-  const paying = ((payingRaw ?? []) as Owner[]).filter(isPaying);
+  // Test accounts (email has both "+" and "test") are left out.
+  const paying = ((payingRaw ?? []) as Owner[]).filter((p) => isPaying(p) && !isTestEmail(p.email));
   const { data: owned } = paying.length
     ? await db.from("listings").select("profile_id").in("profile_id", paying.map((p) => p.id))
     : { data: [] as { profile_id: string }[] };
