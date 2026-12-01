@@ -47,7 +47,9 @@ export default async function StatePage({ params }: { params: Promise<{ category
   // built from this state's own data, so state pages don't read as one
   // template with the names swapped.
   const total = cities.reduce((n, c) => n + c.count, 0) || results.length;
-  const topCities = [...cities].sort((a, b) => b.count - a.count).slice(0, 3);
+  // Only name "most are near X" when the top cities actually stand out
+  // (a 1-1-1 tie would just list the alphabetically first cities).
+  const topCities = [...cities].sort((a, b) => b.count - a.count).slice(0, 3).filter((c) => c.count > 1);
   const others = DIRECTORY.categories
     .filter((c) => c.slug !== cat.slug && (catCounts.get(c.slug) ?? 0) > 0)
     .map((c) => ({ slug: c.slug, name: c.name, count: catCounts.get(c.slug) ?? 0 }))
