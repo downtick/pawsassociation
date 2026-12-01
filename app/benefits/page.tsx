@@ -18,9 +18,9 @@ const BENEFIT_GROUPS: { icon: IconName; title: string; blurb: string; items: str
     title: "Your directory listing",
     blurb: "The benefit that pays for the rest.",
     items: [
-      "A public profile page that ranks in search for your attraction type and area",
+      "A public profile page planners can find by attraction type, state, and city",
       "“Request availability” leads emailed to you and saved in your leads inbox",
-      "Category, state, and city pages that route planners to members only",
+      "Your listing shown on the category, state, and city pages planners browse",
       "Featured placement options as the directory grows",
     ],
   },

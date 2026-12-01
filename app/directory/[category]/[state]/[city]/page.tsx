@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ListingCard from "@/components/ListingCard";
 import { searchListings } from "@/lib/listings";
-import { getCategory, stateFromSlug } from "@/lib/directory";
+import { getCategory, stateFromSlug, withArticle } from "@/lib/directory";
 
 // /directory/[category]/[state]/[city] — the deepest long-tail SEO page
 // ("pony rides in fort worth"). City display name is recovered from the
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   return {
     title: `${cat.name} in ${cityName}, ${st.abbr}: ${tc(cat.singular)} Near You`,
     alternates: { canonical: `/directory/${category.toLowerCase()}/${state.toLowerCase()}/${city.toLowerCase()}` },
-    description: `Find a ${cat.singular} near ${cityName}, ${st.name} for birthday parties, schools, weddings, and events. Free to search, and requests go straight to the operator.`,
+    description: `Find ${withArticle(cat.singular)} near ${cityName}, ${st.name} for birthday parties, schools, weddings, and events. Free to search, and you can send a booking request right from each listing.`,
   };
 }
 

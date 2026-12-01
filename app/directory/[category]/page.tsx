@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import DirectorySearch from "@/components/DirectorySearch";
 import ListingCard from "@/components/ListingCard";
 import { searchListings, getStatesWithListings } from "@/lib/listings";
-import { getCategory, DIRECTORY } from "@/lib/directory";
+import { getCategory, DIRECTORY, withArticle } from "@/lib/directory";
 import { SITE } from "@/lib/siteConfig";
 
 // /directory/[category] — category landing page. The pseudo-category "all"
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   return {
     title: `${one} Near Me: Find ${cat.name} for Hire by State`,
     alternates: { canonical: `/directory/${category.toLowerCase()}` },
-    description: `Looking for a ${cat.singular} near you? Browse ${scope} for birthday parties, schools, fairs, and events. Free to search, and requests go straight to the operator.`,
+    description: `Looking for ${withArticle(cat.singular)} near you? Browse ${scope} for birthday parties, schools, fairs, and events. Free to search, and you can send a booking request right from each listing.`,
   };
 }
 

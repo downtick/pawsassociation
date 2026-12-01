@@ -104,3 +104,8 @@ export function stateFromSlug(slug: string): { abbr: string; name: string } | nu
 export function citySlug(city: string): string {
   return city.toLowerCase().trim().replace(/[^a-z]+/g, "-");
 }
+
+/** "a petting zoo" / "an animal attraction". */
+export function withArticle(noun: string): string {
+  return `${/^[aeiou]/i.test(noun) ? "an" : "a"} ${noun}`;
+}

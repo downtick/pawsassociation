@@ -44,7 +44,7 @@ export default async function HomePage() {
             <span className="pulse-dot" /> Petting zoos · Pony rides · Beer burros · Goat yoga
           </p>
           <h1 className="rise mt-5 text-3xl text-white sm:text-5xl" style={d(90)}>
-            Find trusted animal attractions for your next event
+            Find animal attractions for your next event
           </h1>
           <p className="rise mx-auto mt-4 max-w-xl text-[15px] lg:mx-0" style={{ ...d(180), color: "#DBEAFE" }}>
             {SITE.fullName}: the national directory of animal attractions —
@@ -166,7 +166,7 @@ export default async function HomePage() {
             <p className="eyebrow">Run an attraction?</p>
             <h2 className="mt-2 text-2xl">Membership that books you jobs</h2>
             <ul className="ticks mt-6">
-              <li><Icon name="check" /> A public listing that ranks in search and sends leads to your inbox</li>
+              <li><Icon name="check" /> A public listing planners can find, with booking requests sent to your inbox</li>
               <li><Icon name="check" /> A 20-lesson marketing course and printable business tools</li>
               <li><Icon name="check" /> Partner discounts: rentals, hosting, business tools, and more</li>
               <li><Icon name="check" /> The {SITE.name} member badge for your website and booth</li>

@@ -31,7 +31,7 @@ export default async function DirectoryPage({
           <h1 className="text-3xl text-white">Member directory</h1>
           <p className="mt-3 text-[15px]" style={{ color: "#DBEAFE" }}>
             {SITE.name} member operators and pre-listed businesses invited to
-            claim their listing. Free to search — requests go straight to the operator.
+            claim their listing. Free to search, and you can send a booking request from any listing.
           </p>
           <div className="mx-auto mt-6 max-w-xl"><DirectorySearch /></div>
         </div>

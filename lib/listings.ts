@@ -103,6 +103,18 @@ export async function getStatesWithListings(categorySlug?: string): Promise<{ ab
 }
 
 /** Cities within a state that have ≥1 visible listing. */
+/** Listing counts per category slug within one state (for cross-links on state pages). */
+export async function getCategoryCountsInState(stateAbbr: string): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  if (!isAuthConfigured()) return counts;
+  const supabase = await createClient();
+  const rows = await fetchAllRows<{ category_slugs: string[] | null }>((from, to) =>
+    supabase.from("public_listings").select("category_slugs").eq("state", stateAbbr.toUpperCase()).order("slug").range(from, to)
+  );
+  for (const r of rows) for (const c of r.category_slugs ?? []) counts.set(c, (counts.get(c) ?? 0) + 1);
+  return counts;
+}
+
 export async function getCitiesWithListings(stateAbbr: string, categorySlug?: string): Promise<{ city: string; slug: string; count: number }[]> {
   if (!isAuthConfigured()) return [];
   const supabase = await createClient();
