@@ -1,6 +1,6 @@
 "use client";
 import { useState, FormEvent } from "react";
-import { formatPhoneInput } from "@/lib/phone";
+import { formatPhoneInput, LEADING_ONE_NOTICE, PHONE_PREFIX_ERROR } from "@/lib/phone";
 import { RELATIONSHIPS } from "@/lib/removalSchema";
 import Icon from "./Icon";
 
@@ -15,6 +15,8 @@ export default function RemovalForm({
 }) {
   const [values, setValues] = useState<Record<string, string>>({ businessName, cityState, requesterName: "", email: "" });
   const [confirm, setConfirm] = useState(false);
+  const [leadingOneNotice, setLeadingOneNotice] = useState(false);
+  const [phoneBad, setPhoneBad] = useState(false);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -105,8 +107,16 @@ export default function RemovalForm({
         </div>
         <div>
           <label className="form-label" htmlFor="r-phone">Phone</label>
-          <input id="r-phone" type="tel" inputMode="tel" className="form-input" autoComplete="tel" placeholder="xxx-xxx-xxxx" maxLength={12}
-            value={values.phone || ""} onChange={(e) => set("phone", formatPhoneInput(e.target.value).formatted)} />
+          <input id="r-phone" type="tel" inputMode="tel" className="form-input" autoComplete="tel" placeholder="xxx-xxx-xxxx"
+            value={values.phone || ""} onChange={(e) => {
+              const { formatted, hadLeadingOne, invalidPrefix } = formatPhoneInput(e.target.value);
+              // Keep the notice until the field is cleared.
+              if (hadLeadingOne) setLeadingOneNotice(true); else if (!formatted) setLeadingOneNotice(false);
+              setPhoneBad(invalidPrefix);
+              set("phone", formatted);
+            }} />
+          {leadingOneNotice && <p role="status" className="text-xs text-[var(--ink-3)] mt-1">{LEADING_ONE_NOTICE}</p>}
+          {phoneBad && !errors.phone && <p className="form-error"><Icon name="info" />{PHONE_PREFIX_ERROR}</p>}
           {err("phone")}
         </div>
         <div>

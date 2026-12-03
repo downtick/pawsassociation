@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState, FormEvent } from "react";
-import { formatPhoneInput } from "@/lib/phone";
+import { formatPhoneInput, LEADING_ONE_NOTICE, PHONE_PREFIX_ERROR } from "@/lib/phone";
 import Icon from "./Icon";
 import { track } from "@/lib/track";
 
@@ -15,6 +15,7 @@ export default function LeadForm({ listingId, businessName, claimed }: { listing
   const [submitted, setSubmitted] = useState(false);
   const [honeypot, setHoneypot] = useState("");
   const [leadingOneNotice, setLeadingOneNotice] = useState(false);
+  const [phoneBad, setPhoneBad] = useState(false);
 
   function set(name: string, value: string) {
     setValues((p) => ({ ...p, [name]: value }));
@@ -22,8 +23,10 @@ export default function LeadForm({ listingId, businessName, claimed }: { listing
   }
 
   function setPhone(raw: string) {
-    const { formatted, hadLeadingOne } = formatPhoneInput(raw);
-    setLeadingOneNotice(hadLeadingOne);
+    const { formatted, hadLeadingOne, invalidPrefix } = formatPhoneInput(raw);
+    // Keep the notice until the field is cleared.
+    if (hadLeadingOne) setLeadingOneNotice(true); else if (!formatted) setLeadingOneNotice(false);
+    setPhoneBad(invalidPrefix);
     set("phone", formatted);
   }
 
@@ -108,9 +111,11 @@ export default function LeadForm({ listingId, businessName, claimed }: { listing
         </div>
         <div>
           <label className="form-label" htmlFor="l-phone">Phone</label>
-          <input id="l-phone" type="tel" inputMode="tel" className="form-input" autoComplete="tel" placeholder="xxx-xxx-xxxx" maxLength={12}
+          <input id="l-phone" type="tel" inputMode="tel" className="form-input" autoComplete="tel" placeholder="xxx-xxx-xxxx"
             value={values.phone || ""} onChange={(e) => setPhone(e.target.value)} />
-          {leadingOneNotice && <p className="mt-1 text-xs" style={{ color: "var(--ink-3)" }}>We dropped the leading 1 — just enter the 10-digit number.</p>}
+          {leadingOneNotice && <p role="status" className="mt-1 text-xs" style={{ color: "var(--ink-3)" }}>{LEADING_ONE_NOTICE}</p>}
+          {phoneBad && !errors.phone && <p className="form-error"><Icon name="info" />{PHONE_PREFIX_ERROR}</p>}
+          {errors.phone && <p className="form-error"><Icon name="info" />{errors.phone[0]}</p>}
         </div>
         <div>
           <label className="form-label" htmlFor="l-date">Event date</label>

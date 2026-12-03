@@ -1,5 +1,14 @@
 import { z } from "zod";
 import { cleanText, containsLink } from "./sanitize";
+import { normalizePhone, US_PHONE_REGEX, US_PHONE_MESSAGE } from "./phone";
+
+// Phones are normalized first (digits only, +1 dropped) so "+1 702 555 0134"
+// passes and a leading 1 in the area-code slot is rejected.
+export const phoneReq = z.preprocess(normalizePhone, z.string().regex(US_PHONE_REGEX, US_PHONE_MESSAGE));
+export const phoneOpt = z.preprocess(
+  normalizePhone,
+  z.string().refine((v) => v === "" || US_PHONE_REGEX.test(v), US_PHONE_MESSAGE)
+);
 
 const optStr = (max: number) => z.string().max(max).trim().optional().or(z.literal(""));
 
@@ -9,12 +18,7 @@ export const ContactSchema = z
     firstName: z.string().min(1, "First name is required").max(50).trim(),
     lastName: z.string().min(1, "Last name is required").max(50).trim(),
     email: z.string().email("A valid email is required").max(255).trim().toLowerCase(),
-    phone: z
-      .string()
-      .min(10, "A valid phone number is required")
-      .max(20)
-      .regex(/^[\d\s\-().+]+$/, "Invalid phone number")
-      .trim(),
+    phone: phoneReq,
     state: optStr(2),
     message: z.string().min(1, "Please tell us how we can help").max(2000).trim(),
     referrer: z.string().max(500).optional().or(z.literal("")),
@@ -39,7 +43,7 @@ export const LeadSchema = z
     listingId: z.string().uuid("Missing listing"),
     name: z.string().min(1, "Your name is required").max(100).trim(),
     email: z.string().email("A valid email is required").max(255).trim().toLowerCase(),
-    phone: optStr(20),
+    phone: phoneOpt,
     eventDate: optStr(20),
     message: z.string().min(1, "Tell them a little about your event").max(2000).trim(),
     referrer: z.string().max(500).optional().or(z.literal("")),
@@ -72,7 +76,7 @@ export const ListingSchema = z.object({
     .regex(/^\d{5}$/, "Enter a 5-digit ZIP code")
     .trim(),
   serviceArea: optStr(160),
-  phone: optStr(20),
+  phone: phoneOpt,
   // http(s) only — anything else (javascript:, data:) is rejected outright.
   website: z
     .string()

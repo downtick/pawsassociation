@@ -1,7 +1,7 @@
 "use client";
 import { useState, FormEvent } from "react";
 import { saveMyListing } from "@/lib/listing-actions";
-import { formatPhoneInput, formatZipInput } from "@/lib/phone";
+import { formatPhoneInput, formatZipInput, LEADING_ONE_NOTICE, PHONE_PREFIX_ERROR } from "@/lib/phone";
 import { STATES } from "@/lib/schemas";
 import { DIRECTORY } from "@/lib/directory";
 import Icon from "./Icon";
@@ -40,6 +40,7 @@ export default function ListingForm({
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [leadingOneNotice, setLeadingOneNotice] = useState(false);
+  const [phoneBad, setPhoneBad] = useState(false);
 
   function set(name: string, value: string) {
     setValues((p) => ({ ...p, [name]: value }));
@@ -219,14 +220,17 @@ export default function ListingForm({
         </div>
         <div>
           <label className="form-label" htmlFor="p-phone">Public phone</label>
-          <input id="p-phone" type="tel" inputMode="tel" className="form-input" placeholder="xxx-xxx-xxxx" maxLength={12}
+          <input id="p-phone" type="tel" inputMode="tel" className="form-input" placeholder="xxx-xxx-xxxx"
             value={values.phone}
             onChange={(e) => {
-              const { formatted, hadLeadingOne } = formatPhoneInput(e.target.value);
-              setLeadingOneNotice(hadLeadingOne);
+              const { formatted, hadLeadingOne, invalidPrefix } = formatPhoneInput(e.target.value);
+              // Keep the notice until the field is cleared.
+              if (hadLeadingOne) setLeadingOneNotice(true); else if (!formatted) setLeadingOneNotice(false);
+              setPhoneBad(invalidPrefix);
               set("phone", formatted);
             }} />
-          {leadingOneNotice && <p className="mt-1 text-xs" style={{ color: "var(--ink-3)" }}>We dropped the leading 1 — just enter the 10-digit number.</p>}
+          {leadingOneNotice && <p role="status" className="mt-1 text-xs" style={{ color: "var(--ink-3)" }}>{LEADING_ONE_NOTICE}</p>}
+          {phoneBad && <p className="form-error"><Icon name="info" />{PHONE_PREFIX_ERROR}</p>}
         </div>
         <div>
           <label className="form-label" htmlFor="p-web">Website</label>
