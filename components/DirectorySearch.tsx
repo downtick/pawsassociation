@@ -30,8 +30,8 @@ function SearchForm({ compact = false, defaultCategory = "" }: { compact?: boole
           id="dir-q"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder={compact ? "Search members…" : "Search by business, city, or state…"}
-          className="min-w-0 flex-1 px-4 py-3 text-[15px] outline-none"
+          placeholder={compact ? "Search members…" : "City, state, or business name"}
+          className="min-w-0 flex-1 px-4 py-3.5 text-[15px] outline-none"
           style={{ color: "var(--ink)" }}
         />
         <label htmlFor="dir-cat" className="sr-only">Attraction type</label>
